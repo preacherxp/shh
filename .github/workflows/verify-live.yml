@@ -1,8 +1,8 @@
 name: Verify live site
 
-# Builds the default branch and compares it, file by file, with what
+# Builds the deployed commit and compares it, file by file, with what
 # https://shh.purecode.sh serves. A red run means the live site is not serving
-# this repository's current code: either a deploy is pending or something changed it.
+# that commit: either DEPLOYED_COMMIT was not updated after a deploy or something changed the site.
 on:
   schedule:
     - cron: "17 5 * * *"
@@ -10,6 +10,10 @@ on:
 
 permissions:
   contents: read
+
+env:
+  # Update this with every deploy.
+  DEPLOYED_COMMIT: d1c51ec6d57e2b4c72e90dee5ef347075a8067d2
 
 jobs:
   verify:
@@ -19,6 +23,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      # The deployed sources, checked with the current scripts: older commits do not have them.
+      - run: |
+          git checkout --detach "$DEPLOYED_COMMIT"
+          git checkout "$GITHUB_SHA" -- scripts build.ts
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
