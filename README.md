@@ -149,7 +149,7 @@ bun run test:browser
 
 The build writes the browser bundles and copies static assets to `dist/`. The Bun server needs that directory but does not need `node_modules` at runtime. `bun run test:browser` drives an installed Chrome through the whole flow against the build and is skipped when no Chrome is found; `bun test` does not run it.
 
-Two GitHub workflows run on the repository: `ci.yml` runs the typecheck, the tests and the build on every push and pull request, and `verify-live.yml` runs `bun scripts/verify-live.ts` against the live site once a day. That one fails whenever the default branch is ahead of what is deployed. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Two GitHub workflows run on the repository: `ci.yml` runs the typecheck, the tests and the build on every push and pull request, and `verify-live.yml` builds the deployed commit and compares it with the live site once a day. The deployed commit is `DEPLOYED_COMMIT` in that file: update it with every deploy, or the check fails. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 
